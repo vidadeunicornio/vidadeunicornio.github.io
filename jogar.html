@@ -5101,7 +5101,7 @@ g.axes.forEach((v,i)=>{const r=q.r[i],l=q.u[i];if(Math.abs(v)>1.05){if(q.m[i]&&q
 else if(Math.abs(v)<.12&&Math.abs(r)<=1.05){q.r[i]=0;q.m[i]=q.t[i]=0}else{if(!q.m[i]||Math.abs(v-l)>.06){q.m[i]++;q.t[i]=0}else q.t[i]+=dt;if(q.m[i]>3&&q.t[i]<.5)at=true;if(q.t[i]>3&&!q.c[i]){q.r[i]=v;q.m[i]=q.t[i]=0}}q.u[i]=v});q.at=at||bs;return q.at}
 const eix9=(g,i)=>{const v=g.axes[i]||0,q=RS[g.index],r=q&&q.id==g.id?q.r[i]||0:0;return Math.abs(r)<=1.05&&Math.abs(r)>.15&&Math.abs(v-r)<.2?0:v},btn=(g,i)=>{const b=g.buttons[i],q=RS[g.index];return b&&bot(b)&&!(q&&q.id==g.id&&q.b[i])?1:0};
 const lig=(g,m)=>{if(!m)return 0;if(m.b!=null)return btn(g,m.b);if(m.h!=null){const i=hatI(g.axes[m.h]??9);if(i<0)return 0;const d=Math.abs(i-m.i);return Math.min(d,8-d)<2?1:0}return((g.axes[m.a]??m.r)-m.r)*m.s>.5?1:0};
-const eixo=(g,m)=>!m?0:(v=>Math.abs(v)>1.05?0:v*m.s)(eix9(g,m.a));
+const eixo=(g,m)=>!m?0:(v=>Math.abs(v)>1.05?0:Math.max(-1,Math.min(1,v*m.s/(m.k||1))))(eix9(g,m.a));
 const morta=(x,y)=>{const l=Math.hypot(x,y);if(l<.18)return[0,0];const k=Math.min(1,(l-.18)/.8)/l;return[x*k,y*k]};
 const DP9=['up','down','left','right'],hat9=(g,o)=>{if(g.axes.length<=9)return;const i=hatI(g.axes[9]);if(i>=0){o.up=+(i<2||i==7);o.right=+(i>0&&i<4);o.down=+(i>2&&i<6);o.left=+(i>4)}};
 function le(g){const m=maps[g.id],o={};if(m){for(const k in PAD)o[k]=lig(g,m[k]);const lx=m.lx||{a:0,s:1,r:0},ly=m.ly||{a:1,s:1,r:0};if(DP9.some(k=>m[k]&&m[k].a!=null&&(m[k].a==lx.a||m[k].a==ly.a))){for(const k of DP9)o[k]=0;hat9(g,o)}[o.lx,o.ly]=morta(eixo(g,lx),eixo(g,ly));[o.rx,o.ry]=morta(eixo(g,m.rx),eixo(g,m.ry))}else{for(const k in PAD)o[k]=btn(g,PAD[k]);if(g.mapping!='standard')hat9(g,o);
@@ -5181,10 +5181,18 @@ di.className=(c||dV>0)&&!(c&&c.k=='fala'&&!c.el.classList.contains('on'))?'on'+(
 let l='';if(c&&c.k=='modal'){const L=secs();const u9=[...c.el.querySelectorAll(ABAS)].some(vis)?'2':'1';if(L.some(q=>q[0]==pw))l=g9('L'+u9)+L.map(q=>`<b class="${q[0]==pw?'on':''}">${q[1]}</b>`).join('')+g9('R'+u9)}lateral(l)}
 // ----- botões no mundo
 let aT=0,voo=false,bT=0,bB=null,rec=0;const an=mk('seg9','<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/></svg>');
-function solta(){if(voo)ASA.quer(0);voo=false;aT=0;held=0;K.KeyC=0;V5.galopa(0);V5.magOff();if(meu){jx=jy=0;meu=false}larga9();bT=0;an.className=''}
+function solta(){ds.m=ds.v=ds.rx=ds.ry=0;ds.a=null;if(voo)ASA.quer(0);voo=false;aT=0;held=0;K.KeyC=0;V5.galopa(0);V5.magOff();if(meu){jx=jy=0;meu=false}larga9();bT=0;an.className=''}
 function volta9(){if(ASA.voando){ASA.fecha();held=0;return beep(420)}if(drive&&!V5.desafio)return dockCar();if(pose){pose=null;return beep(420)}if(way){way=null;return beep(380)}}
+// direção simples: controle barato só vai para frente, trás e lados. Qualquer empurrão vale inteiro e as curvas saem macias
+const sim9=()=>op.sim!=null?!!op.sim:!!gp&&gp.mapping!='standard',ds={m:0,g:0,v:0,rx:0,ry:0,a:null,t:0};
+function dirS(x,y,dt){const l=Math.hypot(x,y);if(l>.28){const P=Math.PI/4,an=Math.atan2(y,x)/P;if(ds.a==null||Math.abs(((an-ds.a+12)%8)-4)>.62)ds.a=Math.round(an);if(ds.m<.05){const c=Math.cos(yaw),n=Math.sin(yaw),hx=Math.sin(head),hz=Math.cos(head);ds.g=Math.atan2(hx*n+hz*c,hx*c-hz*n)}const k=ds.a*P-ds.g,d=Math.atan2(Math.sin(k),Math.cos(k)),v=Math.min(Math.abs(d),dt*Math.max(2.5,Math.min(8.5,Math.abs(d)*11)));ds.g+=Math.sign(d)*v;ds.m+=(1-ds.m)*(1-Math.exp(-dt*12))}else{ds.a=null;ds.m*=Math.exp(-dt*18);if(ds.m<.06)ds.m=0}return[ds.m*Math.cos(ds.g),ds.m*Math.sin(ds.g)]}
+function camS(dt){let x=s.rx,y=s.ry;if(Math.abs(x)>Math.abs(y)*1.3)y=0;else if(Math.abs(y)>Math.abs(x)*1.3)x=0;x=Math.abs(x)>.3?Math.sign(x)*.75:0;y=Math.abs(y)>.3?Math.sign(y)*.7:0;const f=1-Math.exp(-dt*9);ds.rx+=(x-ds.rx)*f;ds.ry+=(y-ds.ry)*f;s.rx=Math.abs(ds.rx)<.03?0:ds.rx;s.ry=Math.abs(ds.ry)<.03?0:ds.ry}
 const semCam=()=>gp&&gp.mapping!='standard'&&maps[gp.id]&&!(maps[gp.id].rx&&maps[gp.id].ry);let cR=0;
 function mundo9(dt,n,p){let x=s.lx,y=s.ly;const sc=semCam();if(sc){cR=s.R1?cR+dt:cR;s.rx=(s.R1&&cR>.18?.8:0)-(s.L2&&!NADA.on&&!MAR.on?.8:0)}if(!anaOk){x=s.right-s.left;y=s.down-s.up;const l=Math.hypot(x,y)||1;x/=l;y/=l;if(s.up||s.down||s.left||s.right){semT+=dt;if(semT>1.2&&!avisou){avisou=1;say('Analógico parado? Aperte MODE no controle')}}}
+const sm=sim9();if(sm){if(!x&&!y&&anaOk){x=s.right-s.left;y=s.down-s.up}camS(dt);
+// veio na direção da câmera e parou: ela dá a volta sozinha para trás do unicórnio
+if(!x&&!y&&!s.rx&&!drag&&ride<0){ds.t+=dt;const q=Math.atan2(Math.sin(head+Math.PI-yaw),Math.cos(head+Math.PI-yaw));if(ds.t>.3&&ds.t<1&&Math.abs(q)>2.2&&camP<=0)ds.v=1;if(Math.abs(q)<.08)ds.v=0;if(ds.v)yaw+=Math.sign(q)*Math.min(Math.abs(q),dt*Math.min(2.6,.4+Math.abs(q)*3))}else ds.t=ds.v=0;
+[x,y]=dirS(x,y,dt)}
 if(x||y){jx=x;jy=y;meu=true}else if(meu){jx=jy=0;meu=false}
 if(s.rx||s.ry){yaw-=s.rx*Math.abs(s.rx)**.4*2.9*dt*(1);pitch=Math.min(1.1,Math.max(.06,pitch+s.ry*(op.inv?-1:1)*1.5*dt));camP=1.3}
 // A: pular; segurando, voa ou plana
@@ -5194,7 +5202,7 @@ if(n.Y)return open_('eu');if(n.SE)return $('mb').onclick();if(n.ST)return open_(
 if(n.R2){V5.magOn();if(!NADA.fundo&&inside<0)vibra(.35,70);if(NADA.on||MAR.on)K.KeyC=1}if(p.R2){V5.magOff();K.KeyC=0}
 if(n.L2){if(NADA.fundo&&!NADA.sob)NADA.mergulha();K.KeyC=1}if(p.L2)K.KeyC=0;
 if(n.L1)V5.galopa(1);if(p.L1)V5.galopa(0);if(sc){if(p.R1){if(cR<=.18)MGI.troca9();cR=0}}else if(n.R1)MGI.troca9();if(n.R3){yaw=head+Math.PI;pitch=.22;camP=.5}
-if(anaOk){if(n.left||n.right)MGI.troca9();if(n.up)return open_('jornada');if(n.down)return dockCar()}
+if(anaOk&&!sm){if(n.left||n.right)MGI.troca9();if(n.up)return open_('jornada');if(n.down)return dockCar()}
 const q=desiste();if(q){if(s.B){bT+=dt;an.className='on';an.style.setProperty('--p',Math.min(1,bT/.9));if(bT>.9){bT=-9;an.className='';q.click()}}else{bT=0;an.className=''}}else{bT=0;an.className='';if(n.B)volta9()}}
 // construir e decorar
 let bN=0;function obra9(dt,n,c){const dp=n.up||n.down||n.left||n.right;if(dp&&anaOk)barra=true;const t=q=>{const e=c.el.querySelector(q);e&&!e.disabled&&e.click()};
@@ -5260,10 +5268,12 @@ const u=cf.querySelector('.ba9 u');if(u)u.style.width=Math.min(100,c.t/14*100)+'
 if(c.est=='espera'&&mx<=.35){if(bs.some(Boolean))c.sb=(c.sb||0)+dt;else if(c.sb>.05){c.sb=0;c.t=0;c.nb=(c.nb||0)+1;if(c.nb>2){c.sem=p[0][0];c.i=PA9.length-1;return passoCfg()}return diz(`Chegou como botão, não como analógico. Aperte MODE uma vez e tente de novo (${c.nb} de 3)`)}}
 if(c.est=='espera'){if(c.t>14){c.i=PA9.length-1;return passoCfg()}if(mx>.35)c.est='volta';else return}
 mv.forEach((v,i)=>{if(Math.abs(v)>Math.abs(c.pi[i]))c.pi[i]=v});if(mx>=.25)return;
-const L=c.pi.map((v,i)=>[Math.abs(v),i,v]).sort((x,y)=>y[0]-x[0]),[f,i,v]=L[0];c.t=0;
-if(f<.6)return diz('Empurre mais, até o fim');if(L[1]&&L[1][0]>f*.72)return diz('Saiu torto. Empurre bem reto '+p[2]);
+const L=c.pi.map((v,i)=>[Math.abs(v),i,v]).sort((x,y)=>y[0]-x[0]);let[f,i,v]=L[0];c.t=0;
+if(f<.4)return diz('Empurre mais, até o fim');
+// controle simples mistura os eixos: na segunda vez, fica o eixo de costume (0 é lado, 1 é frente)
+if(L[1]&&L[1][0]>f*.72){if(!c.nt){c.nt=1;return diz('Saiu torto. Empurre bem reto '+p[2])}const co=p[0]=='lx'?0:p[0]=='ly'?1:-1,q=L.slice(0,2).find(e=>e[1]===co)||L.slice(0,2).find(e=>!Object.keys(c.m).some(k=>EX9.test(k)&&c.m[k].a===e[1]));if(q)[f,i,v]=q}
 const par=p[0][0]+(p[0][1]=='x'?'y':'x'),ou=p[0][0]=='l'?'r':'l';if(c.m[par]&&c.m[par].a===i)return diz('Esse foi o mesmo movimento. Agora empurre '+p[2]);if([ou+'x',ou+'y'].some(k=>c.m[k]&&c.m[k].a===i))return diz('Esse é o da esquerda. Use o analógico da direita');
-c.m[p[0]]={a:i,s:p[0][1]=='y'?-Math.sign(v):Math.sign(v),r:0};beep(1000);vibra(.3,50);c.pi=null;c.nb=0;passoCfg()}
+c.m[p[0]]={a:i,s:p[0][1]=='y'?-Math.sign(v):Math.sign(v),r:0,k:Math.min(1,Math.max(.35,f))};c.nt=0;beep(1000);vibra(.3,50);c.pi=null;c.nb=0;passoCfg()}
 const cru9=g=>'sinais: '+g.axes.map((v,i)=>i+'='+v.toFixed(1)).join(' ')+' · botões: '+(g.buttons.map((b,i)=>bot(b)?i:'').filter(x=>x!=='').join(' ')||'nenhum');
 // ----- cada quadro
 let t9=performance.now(),trava9=0,visto={},quie=9;
@@ -5295,11 +5305,11 @@ addEventListener('gamepaddisconnected',e=>{if(e.gamepad&&e.gamepad.index==gi)cai
 // ----- ajustes
 const a0=PN.ajustes;PN.ajustes=x=>{let h=a0(x);if(!pads().length&&LEVE)return h;if(tv)h=h.replace(/<h4>Teclas<\/h4><div class="tec9">.*?<\/div>/,'');
 return h+'<h4>Controle</h4><div class="gr">'+bt('Abrir menu do controle','open','controle',1)+'</div>'};
-PN.controle=()=>tv9('<h3>Controle</h3>'+(gp||pads().length?'':'<p>Ligue o controle e aperte um botão nele.</p>')+'<div class="gr k2 ct9">'+bt('<b>Refazer tudo</b><small>Todos os botões, um por um</small>','ctcfg','',1)+bt('<b>Só os analógicos</b><small>Se ele anda para o lado errado</small>','ctan','',1)+bt(op.vib?'Vibração ligada':'Vibração desligada','ctop','vib',!!op.vib)+bt(op.inv?'Câmera invertida':'Câmera normal','ctop','inv',!!op.inv)+'</div><h4>Para que serve cada botão</h4>'+`<div class="bt9l">${[['an','andar'],['ad','câmera'],['A','pular · segure: voar'],['X','falar, entrar, pegar'],['B','voltar'],['Y','mochila'],['R2','magia'],['L1','correr'],['R1','trocar magia'],['L2','descer na água'],['SE','mapa'],['ST','menu'],['dp','cima: missões · baixo: veículo']].map(([k,n])=>`<span>${g9(k)}${n}</span>`).join('')}</div>`);
+PN.controle=()=>tv9('<h3>Controle</h3>'+(gp||pads().length?'':'<p>Ligue o controle e aperte um botão nele.</p>')+'<div class="gr k2 ct9">'+bt('<b>Refazer tudo</b><small>Todos os botões, um por um</small>','ctcfg','',1)+bt('<b>Só os analógicos</b><small>Se ele anda para o lado errado</small>','ctan','',1)+bt(op.vib?'Vibração ligada':'Vibração desligada','ctop','vib',!!op.vib)+bt(op.inv?'Câmera invertida':'Câmera normal','ctop','inv',!!op.inv)+bt(sim9()?'<b>Direção simples</b><small>Frente, trás e lados, com curva macia</small>':'<b>Direção livre</b><small>Todos os lados, conforme a inclinação</small>','ctsim','',sim9())+'</div><h4>Para que serve cada botão</h4>'+`<div class="bt9l">${[['an','andar'],...(semCam()?[['L2','câmera para um lado'],['R1','segure: câmera para o outro']]:[['ad','câmera']]),['A','pular · segure: voar'],['X','falar, entrar, pegar'],['B','voltar'],['Y','mochila'],['R2','magia'],['L1','correr'],['R1','trocar magia'],['L2','descer na água'],['SE','mapa'],['ST','menu'],sim9()?['dp','andar também']:['dp','cima: missões · baixo: veículo']].map(([k,n])=>`<span>${g9(k)}${n}</span>`).join('')}</div>`);
 if(PN.menu9){const m0=PN.menu9;PN.menu9=x=>{const h=m0(x);if(!gp&&!pads().length)return h;const i=h.lastIndexOf('</div>');return h.slice(0,i)+bt(`<svg viewBox="0 0 48 48" width="46" height="46"><rect x="4" y="13" width="40" height="24" rx="12" fill="#8a5cf6"/><path d="M12 25h8M16 21v8" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="30" cy="28" r="2.8" fill="#ffd84d"/><circle cx="36" cy="22" r="2.8" fill="#ff7ab5"/></svg><span>Controle</span>`,'open','controle')+h.slice(i)}}
 // na tela inicial, um botão que aparece assim que há um controle; com o mouse também abre
 const bi9=D.createElement('button');bi9.id='cfgct';bi9.textContent='Configurar controle';bi9.onclick=()=>open_('controle');$('how').before(bi9);
-AC.ctcfg=()=>abreCfg();AC.ctan=()=>abreCfg(1);AC.ctop=k=>{op[k]=op[k]?0:1;LS('uni_ctl_op',op);if(k=='vib')vibra(.6,140);re()};
+AC.ctcfg=()=>abreCfg();AC.ctsim=()=>{op.sim=sim9()?0:1;LS('uni_ctl_op',op);re()};AC.ctan=()=>abreCfg(1);AC.ctop=k=>{op[k]=op[k]?0:1;LS('uni_ctl_op',op);if(k=='vib')vibra(.6,140);re()};
 return{get tv(){return tv},get pausa(){return pausa},vibra:(n)=>vibra(Math.min(.9,.2+n/110),40+n*2),passo,_:()=>({mx:mx9,my:my9,s,foco,telaK,cfg,anaOk,mOn,gp,op,desc,maps,mx9,my9,barra})}})();
 
 </script></body></html>
