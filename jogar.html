@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><script>{const V="14.1.3",q=new URLSearchParams(location.search).get("v");fetch("versao.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim();if(/^[\d.]+$/.test(t)&&t!==V&&t!==q)location.replace("jogar.html?v="+t)}).catch(()=>{})}</script><meta charset="utf-8"><title>Vida de Unicórnio</title>
+<!DOCTYPE html><html lang="pt-BR"><head><script>{const V="14.1.4",q=new URLSearchParams(location.search).get("v");fetch("versao.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim();if(/^[\d.]+$/.test(t)&&t!==V&&t!==q)location.replace("jogar.html?v="+t)}).catch(()=>{})}</script><meta charset="utf-8"><title>Vida de Unicórnio</title>
 <meta name="claude:search" content="Jogo 3D de aventura em mundo aberto com um unicórnio fofo, em estilo de livro ilustrado: caminho de arco-íris, rio com ponte, ilhas flutuantes, cogumelos e um castelo de torres roxas. Uma sombra roubou as cores e cada região volta a ficar colorida com um desafio. Tem magia, corridas, voo, casas para decorar, construção com blocos, trabalhos, amigos, pets, roupas e cartas com presente do dia. Joga-se no celular, em pé ou deitado, ou no teclado.">
 <link rel="manifest" href="app.webmanifest"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Unicórnio"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#6a3fd1">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -4285,7 +4285,7 @@ for(let k=0;k<2;k++){b(6.6,.18,.8,'#ffffff',-5.4,4.3+k*1.7,-9.5);CT.forEach((c,i
 c1(2.5,2.7,.4,'#ffffff',4.6,.2,-6,'',40);c1(2.3,2.3,.06,'#ff9fc4',4.6,.43,-6,'cloth',40);aro(2.56,.07,'#ffd06a',4.6,.4,-6);b(3.2,5,.2,'#ffd06a',4.6,3.1,-9.4);b(2.8,4.6,.24,'#dff1ff',4.6,3.1,-9.38,'glow');bk(4.6,-9.2,1.8,.5);lus(4.6,6.6,-5.6,.6,'#fff0c0');
 [[-9.6,1.2,0],[-9.6,5,1],[9.8,-1.6,2],[9.8,3.4,3]].forEach(([x,z,i])=>{c1(.5,.6,.14,'#ffd06a',x,.07,z);c1(.06,.06,1.6,'#ffd06a',x,.8,z);o1(.62,'#fff0e4',x,2.2,z,'cloth',.8,1.1,.7);c1(.44,1.25,1.5,CT[i],x,1.35,z,'cloth',26);aro(.44,.08,'#ffffff',x,2.05,z);o1(.2,'#ffd06a',x,3.02,z);bk(x,z,.9,.9)});janelas(1,5);[-7,7].forEach(x=>plan(x,8.2,'#ff9fc4'))};
 // ----- por fora: prédios de verdade, com parede que não atravessa
-['hospital','escolinha','atelie'].forEach(k=>EP.reg8(k,S0[k]));
+window.REG9=()=>['hospital','escolinha','atelie'].forEach(k=>EP.reg8(k,S0[k]));// entra na lista por último: a casa salva é achada pela posição
 const pre=(k,x,z,h,ry=0,rw,rd)=>{if(!window.PRE||!PRE.tem(k))return casinha9(k,x,z);PRE.poe(k,x,z,h,ry)};
 const casinha9=(k,x,z)=>{const g=new T.Group();bx(11,6,9,{hospital:'#ffffff',atelie:'#ff9fc4'}[k]||'#9b6bff',0,3,0,g);const m=add(new T.ConeGeometry(8.6,4.4,4),mt(k=='hospital'?'#8fe6cc':'#2b2566'),0,8.2,0,g);m.rotation.y=.785;bx(2.6,3.8,.3,'#ff9fc4',0,1.9,4.6,g);bake(g);g.position.set(x,H(x,z),z);S.add(g);boxes.push([x,z,5.7,4.7,10,H(x,z)])};
 pre('hospital',120,16,12.5);pre('escola',-90,52,14);pre('atelie',252,-2,12);
@@ -5609,6 +5609,8 @@ MA=[[{madeira:4},{madeira:6,concha:2},{madeira:6,flor:2},{flor:4,concha:2}],[{ma
 EX={varanda:['Varanda',80],jardim:['Jardim',60],chamine:['Chaminé',50],piscina:['Piscina',220],luzes:['Luzinhas',90],cerca:['Cerquinha',70],balanco:['Balanço',110],fonte:['Fontinha',160]},
 CP=['#fff1e4','#ffd3e4','#dccbff','#cfe9ff','#d5f2d8','#ffe9b0'],CT=['#ef6fa0','#8f6bff','#4f9fe0','#3fb0a0','#e8804a','#7a4a8a'],CD=['#8a5a3b','#ffffff','#ff8fb4','#6fc3ff','#ffcf4a','#7fd08a'];
 const L4=LT.map(([x,z],j)=>({x,z,j,g:null,bx:[]})),HB=HOUSES.length;
+// a posição na lista NÃO pode mudar (36, 37, 38): é por ela que a casa salva é achada
+if(HOUSES.length!=36)console.error('LISTA DE CASAS FORA DO LUGAR',HOUSES.length);if(!st.mg3){st.mg3=1;for(let j=0;j<3;j++)if(st.h[39+j]&&!st.h[36+j]){st.h[36+j]=st.h[39+j];delete st.h[39+j];if(st.lar==39+j)st.lar=36+j;if(st.rm==39+j)st.rm=36+j}}
 LT.forEach(([x,z],j)=>HOUSES.push({n:'Terreno '+(j+1),lote:j+1,p:0,x,z,y:H(x,z),dx:x,dz:z+9.4,w:18,d:16,sz:[10,8],sign:new T.Group(),mk:g=>casa(g,D.ob[j]||{pj:0,e:4,ex:[]})}));
 // ----- a casa de verdade, peça por peça
 function telha(g,w,d,h,y,c){for(const s of[-1,1]){const L=Math.hypot(d/2+.7,h),m=bx(w+1.4,.34,L+.25,c,0,y+h/2,s*(d/4+.17),g,'telha');m.rotation.x=s*Math.atan2(h,d/2+.7)}bx(w+1.6,.36,.5,'#ffffff',0,y+h+.12,0,g);
@@ -5862,6 +5864,7 @@ TI.flor='bolo';PN.flor=()=>{const n=F.c.length,m=Object.keys(F.a).length;return`
 AC.flir=k=>{const f=falta(),h=npcs.find(q=>q.n==((VIDA.st.h.Suspiro||0)>2?'Baunilha':'Suspiro')),a={c:f&&f[0],p:[PDX,PDZ-17],r:E0,b:[gx-2.4,gz-1.6],h:[h.x,h.z]}[k]||LA[k];if(!a)return;const g=GO.find(g=>g[0]=='Floresta de Doces'),x=LK.goDe(g);if(x)return LK.abre(x);way=[a[0],a[1]];closeAll();beep(880);say('Siga a seta no chão')};
 return{F,tick,amigo,pula:px,AM,CJ,cs,E0,E1,get u(){return u},gx,gz}})();
 
+REG9();
 // ===== O VALE SENTE SUA FALTA: volta, surpresa do dia, cartas, feira, estações, mimos, convites e prêmios (v14.2) =====
 const VALE=window.VALE=(()=>{
 const D=st.vl=Object.assign({v:0,sp:null,hs:[],hl:[],ca:[],cu:[],cd:'',fi:0,en:[],nv:10,ra:0,vo:0},st.vl||{}),s5=V5.st,pk=l=>l[Math.random()*l.length|0],ag=()=>Date.now(),dt9=()=>new Date(),dia=()=>{const d=dt9();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()},sem=s=>[...s].reduce((a,q)=>a*31+q.charCodeAt(0)>>>0,9),ac=n=>npcs.find(q=>q.n==n),pode=()=>started&&s5.intro&&s5.co.length>0;
