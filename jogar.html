@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><script>{const V="14.1.15",K="uni_troca",le=()=>fetch("versao.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim();return/^[0-9.]+$/.test(t)?t:""}).catch(()=>"");let indo=0,saiu=0;
+<!DOCTYPE html><html lang="pt-BR"><head><script>{const V="14.1.16",K="uni_troca",le=()=>fetch("versao.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim();return/^[0-9.]+$/.test(t)?t:""}).catch(()=>"");let indo=0,saiu=0;
 const troca=t=>{if(indo||!t||t===V)return;let k={};try{k=JSON.parse(sessionStorage[K]||"{}")}catch(e){}if(k.v===t&&k.n>2)return;indo=1;try{sessionStorage[K]=JSON.stringify({v:t,n:k.v===t?k.n+1:1})}catch(e){}try{typeof save=="function"&&started&&save()}catch(e){}location.replace("jogar.html?v="+t+"&r="+Date.now().toString(36))};
 le().then(troca);window.VSITE=V;
 const volta=()=>{if(document.hidden){saiu=saiu||Date.now();return}const f=saiu?Date.now()-saiu:0;saiu=0;if(f>12e4)le().then(troca)};document.addEventListener("visibilitychange",volta);addEventListener("pageshow",e=>{if(e.persisted)le().then(troca)})}</script><meta charset="utf-8"><title>Vida de Unicórnio</title>
@@ -5475,7 +5475,7 @@ const toca9=(c,k=1)=>{c.u=k;V5.SF&&0;beep(c.n);burst(c.x,c.e.position.y+3,Z0+c.z
 // ----- botão de ação
 o.choose=()=>{if(pose||falando)return offer('',null);const x=pos.x,z=pos.z-Z0;if(cid)return RN9.choose(x,z);if(PRE.tem('s_palacio')&&hy(x-PORT[0],z-PORT[1])<7)return offer('Ir ao Reino das Sereias',()=>RN9.vai(1));
 if(!mus)for(const p of NP)if(hy(p.x-x,p.z-z)<5.600&&Math.abs(p.y-pos.y)<6)return offer('Falar com '+p.n,()=>conversa(p));
-if(hy(x-CORO[0],z-CORO[1])<5&&!mus&&sm.q>2)return offer(sm.q==3?'Ouvir a música':'Cantar com as conchas',canta);
+if(hy(x-CORO[0],z-CORO[1])<5&&!mus&&(sm.q==3||sm.q>6))return offer(sm.q==3?'Ouvir a música':'Cantar com as conchas',canta);
 if(sm.q>4&&!anel&&hy(argo[0].position.x-x,argo[0].position.z-z)<7)return offer('Brincar com o golfinho',()=>{anel={i:0,t:0};goal()});
 if(sm.q==5&&hy(bau.position.x-x,bau.position.z-z)<5)return offer('Abrir o baú',()=>{beep(520);premio(120,40,'A coroa do mar!','Leve para o palácio');sm.q=6;bau.userData.ab=1;save();goal()});
 if(sm.q>6&&hy(x-PAL[0],z-PAL[1]+4)<4)return offer('Sentar no trono',()=>pose_('sentar',6,'O reino das águas saúda você!',()=>{need('riso',30);need('sono',20)},[0,Z0+PAL[1]-6,6.400,0]));
